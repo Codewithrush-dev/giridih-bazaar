@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF6B00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Giridih Bazaar">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-32.png">
+<title>Giridih Bazaar — Local Kirana Delivery</title>
+<style>
+  :root{
+    --orange:#FF6B00; --orange-dark:#E55F00; --orange-light:#FFF1E6;
+    --green:#1BA672; --text:#1A1A1A; --muted:#6B7280; --bg:#F7F7F8; --card:#FFFFFF; --line:#ECECEC;
+    --shadow:0 4px 16px rgba(0,0,0,.08); --shadow-lg:0 12px 32px rgba(0,0,0,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);min-height:100vh;color:var(--text);padding:24px 16px;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto}
+  .hero{text-align:center;padding:30px 16px 24px}
+  .logo{width:78px;height:78px;border-radius:20px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 14px;box-shadow:var(--shadow-lg)}
+  .hero h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+  .hero p{font-size:14px;color:var(--muted);margin-top:6px}
+  .hero .area{display:inline-block;margin-top:8px;background:var(--orange-light);color:var(--orange-dark);font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+  @media(max-width:560px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:18px;padding:24px 20px;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s;border:2px solid transparent;display:block}
+  .card:active{transform:scale(.98)}
+  .card:hover{box-shadow:var(--shadow-lg);border-color:var(--orange)}
+  .card .ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px}
+  .card.cust .ico{background:var(--orange-light)}
+  .card.sell .ico{background:#E6F6EF}
+  .card h2{font-size:18px;font-weight:800;margin-bottom:4px}
+  .card .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .card .open{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px}
+  .card.cust .open{background:var(--orange);color:#fff}
+  .card.sell .open{background:var(--green);color:#fff}
+  .feat{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .feat b{color:var(--text);font-weight:700}
+
+  .howto{background:var(--card);border-radius:18px;padding:24px 20px;box-shadow:var(--shadow);margin-top:20px}
+  .howto h3{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .howto ol{padding-left:20px}
+  .howto li{font-size:13px;color:var(--text);margin-bottom:8px;line-height:1.6}
+  .howto li b{color:var(--orange-dark)}
+  .tip{background:var(--orange-light);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--orange-dark);font-weight:600;margin-top:14px;line-height:1.6}
+  .shops{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:20px}
+  .shops h3{font-size:15px;font-weight:800;margin-bottom:10px}
+  .shop-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .shop-row:last-child{border:none}
+  .shop-row .e{font-size:20px}
+  .shop-row .n{font-weight:700}
+  .shop-row .a{color:var(--muted);font-size:12px}
+  .shop-row .st{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+  .st-o{background:#E6F6EF;color:var(--green)}
+  .st-c{background:#F0F0F0;color:var(--muted)}
+  .install-banner{display:none;background:var(--orange);color:#fff;border-radius:12px;padding:14px 16px;margin:18px 0;align-items:center;gap:10px}
+  .install-banner.show{display:flex}
+  .install-banner .ib-info{flex:1}
+  .install-banner .ib-info b{font-size:14px}
+  .install-banner .ib-info p{font-size:11px;opacity:.9;margin-top:2px}
+  .install-banner button{background:#fff;color:var(--orange);font-weight:700;padding:8px 14px;border-radius:8px;font-size:13px}
+
+  .register-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#E6F6EF,#FFF1E6);border:1.5px solid var(--green);border-radius:14px;padding:14px 16px;margin:16px 0;text-decoration:none;color:inherit}
+  .register-banner:active{transform:scale(.99)}
+  .register-banner .rb-ico{font-size:26px;flex-shrink:0}
+  .register-banner .rb-info{flex:1}
+  .register-banner .rb-info b{font-size:14px;color:#0F6B47;display:block;margin-bottom:2px}
+  .register-banner .rb-info p{font-size:12px;color:var(--muted);line-height:1.5}
+  .register-banner .rb-go{font-size:22px;color:var(--green);font-weight:700}
+  footer{text-align:center;font-size:12px;color:var(--muted);margin-top:24px;padding:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="logo">🛒</div>
+    <h1>Giridih Bazaar</h1>
+    <p>Apne local kirana dukaano se ghar baithe order</p>
+    <span class="area">📍 Giridih, Jharkhand</span>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    <span style="font-size:22px">📱</span>
+    <div class="ib-info"><b>App install karein!</b><p>Home screen pe icon — app jaisa khelta hai, offline bhi chalega</p></div>
+    <button id="installBtn">Install</button>
+  </div>
+
+  <div class="cards">
+    <a class="card cust" href="/customer.html">
+      <div class="ico">🛍️</div>
+      <h2>Customer App</h2>
+      <div class="sub">Ghar baithe dukaan se order karein</div>
+      <span class="open">Customer App Kholein →</span>
+      <div class="feat">
+        <b>Features:</b> 4 local shops • 35+ products • coupons/offers • COD • live tracking • Google Maps • saved addresses
+      </div>
+    </a>
+    <a class="card sell" href="/seller.html">
+      <div class="ico">🏪</div>
+      <h2>Seller App</h2>
+      <div class="sub">Dukaandaar ke liye — orders manage</div>
+      <span class="open">Seller App Kholein →</span>
+      <div class="feat">
+        <b>Features:</b> login (PIN) • <b>nayi dukaan register</b> • accept/reject • pricing edit • coupons • stock • earnings
+      </div>
+    </a>
+  </div>
+
+  <a class="register-banner" href="/seller.html">
+    <div class="rb-ico">🚀</div>
+    <div class="rb-info">
+      <b>Apni Nayi Dukaan Shuru Karo</b>
+      <p>Koi bhi dukaandaar — register karein, login karein, dukaan chalayein. Customer app me aapki dukaan turant dikhegi.</p>
+    </div>
+    <div class="rb-go">→</div>
+  </a>
+
+  <div class="howto">
+    <h3>📋 Demo kaise chalayein (1 minute)</h3>
+    <ol>
+      <li><b>Customer App</b> kholo → koi shop chuno → items ADD karo → cart kholo → coupon lagaao (try <b>FIRST50</b>) → address + mobile likho → <b>Order Place Karein</b></li>
+      <li><b>Seller App</b> alag tab me kholo → apni dukaan select karke PIN (1234) daal kar <b>Login</b> karo</li>
+      <li>Seller ke <b>Orders</b> tab me aapka order <b>live</b> dikhega (auto-refresh 4 sec) → <b>Accept</b> dabao</li>
+      <li>Customer tab wapas jao — tracking page me status <b>"Accepted"</b> ho gaya! 🎉 (polling 4 sec)</li>
+      <li>Seller: Accept → Packing → Out → Delivered. <b>Out</b> status pe Google Maps route khulta hai.</li>
+    </ol>
+    <div class="tip">💡 <b>Real database backend:</b> Ye version Node + SQLite server use karta hai (abhi localStorage nahi). Server chal raha hai port 3000 pe.</div>
+  </div>
+
+  <div class="shops">
+    <h3>🏪 Demo Dukaane (4)</h3>
+    <div class="shop-row"><span class="e">🏪</span><div><div class="n">Sharma Kirana Store</div><div class="a">Main Road, Giridih • ★ 4.3 • Delivery ₹15</div></div><span class="st st-o">Open</span></div>
+    <div class="shop-row"><span class="e">🏬</span><div><div class="n">Gupta Provision Store</div><div class="a">Court Road, Giridih • ★ 4.5 • Min ₹99</div></div><span class="st st-o">Open</span></div>
+    <div class="shop-row"><span class="e">🛒</span><div><div class="n">Singh Super Bazaar</div><div class="a">Tower Chowk, Giridih • ★ 4.1 • Min ₹49</div></div><span class="st st-o">Open</span></div>
+    <div class="shop-row"><span class="e">🏪</span><div><div class="n">Verma Grocery & General</div><div class="a">Pachamba Road, Giridih • ★ 4.0</div></div><span class="st st-c">Closed</span></div>
+  </div>
+
+  <footer>Giridih Bazaar — PWA • Node + SQLite backend • made with ❤️</footer>
+</div>
+
+<script>
+// Register service worker for PWA / offline
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW reg failed:', err));
+  });
+}
+
+// Install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) {
+    alert('Install: Browser menu me "Add to Home Screen" / "Install app" choose karein.');
+    return;
+  }
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+</script>
+</body>
+</html>

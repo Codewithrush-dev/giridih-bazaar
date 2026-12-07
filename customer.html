@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF6B00">
+<title>Giridih Bazaar — Customer App</title>
+<style>
+  :root{
+    --orange:#FF6B00; --orange-dark:#E55F00; --orange-light:#FFF1E6;
+    --green:#1BA672; --red:#E84A4A; --text:#1A1A1A; --muted:#6B7280;
+    --bg:#F7F7F8; --card:#FFFFFF; --line:#ECECEC;
+    --shadow:0 2px 8px rgba(0,0,0,.06); --shadow-lg:0 8px 24px rgba(0,0,0,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--text);background:var(--bg);line-height:1.45}
+  body{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:64px;position:relative}
+  @media(min-width:520px){body{box-shadow:0 0 40px rgba(0,0,0,.08)}}
+  img{max-width:100%;display:block}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,textarea,select{font-family:inherit}
+
+  .topbar{position:sticky;top:0;z-index:30;background:var(--card);padding:12px 16px;box-shadow:var(--shadow)}
+  .loc-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .loc-row .dot{width:10px;height:10px;border-radius:50%;background:var(--orange);flex-shrink:0;box-shadow:0 0 0 4px var(--orange-light)}
+  .loc-row .loc-txt{font-weight:700;font-size:15px}
+  .loc-row .loc-sub{font-size:12px;color:var(--muted)}
+  .brand{font-size:11px;color:var(--orange);font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .search{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .search input{flex:1;border:none;background:none;outline:none;font-size:14px}
+
+  .wrap{padding:0 16px}
+  .sec-title{font-size:18px;font-weight:800;margin:18px 0 10px;display:flex;align-items:center;justify-content:space-between}
+  .sec-title .sub{font-size:12px;color:var(--muted);font-weight:600}
+
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cat-pill{flex-shrink:0;padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .cat-pill.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+  .shop{background:var(--card);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);transition:transform .12s}
+  .shop:active{transform:scale(.98)}
+  .shop-img{height:140px;background:linear-gradient(135deg,#FFE3CC,#FFCDA8);display:flex;align-items:center;justify-content:center;font-size:54px;position:relative}
+  .shop-img .badge{position:absolute;top:10px;left:10px;background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px}
+  .shop-img .badge.off{background:var(--muted)}
+  .shop-img .rating{position:absolute;bottom:10px;right:10px;background:#1A1A1A;color:#fff;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px}
+  .shop-img .fee{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.92);color:var(--text);font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px}
+  .shop-body{padding:12px 14px}
+  .shop-name{font-size:16px;font-weight:800}
+  .shop-meta{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+  .shop-cats{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .offer-banner{background:linear-gradient(90deg,#FFF1E6,#FFE3CC);border:1px dashed var(--orange);border-radius:10px;padding:10px 12px;margin:10px 16px;font-size:12px;color:var(--orange-dark);font-weight:700;display:flex;align-items:center;gap:8px}
+
+  .backbar{position:sticky;top:0;z-index:30;background:var(--card);padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+  .backbar .bk{font-size:22px;color:var(--text)}
+  .backbar .tt{font-weight:700;font-size:16px}
+
+  .sh-head{background:var(--card);padding:16px;border-bottom:1px solid var(--line)}
+  .sh-name{font-size:20px;font-weight:800}
+  .sh-meta{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .sh-stripe{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:6px;background:var(--orange-light);color:var(--orange-dark)}
+  .chip.green{background:#E6F6EF;color:var(--green)}
+  .chip.gray{background:#F0F0F0;color:var(--muted)}
+  .map-btn{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;background:#E6F0FF;color:#2563EB;margin-top:10px;text-decoration:none}
+
+  .prod{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .prod-img{width:74px;height:74px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg);border:1px solid var(--line)}
+  .prod-info{flex:1;min-width:0}
+  .prod-name{font-weight:700;font-size:15px}
+  .prod-desc{font-size:12px;color:var(--muted);margin-top:2px}
+  .prod-price{font-weight:700;margin-top:5px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .prod-mrp{font-size:12px;color:var(--muted);text-decoration:line-through;font-weight:400}
+  .prod-off{font-size:11px;color:var(--green);font-weight:700}
+  .prod-veg{width:12px;height:12px;border:1.5px solid var(--green);border-radius:3px;display:inline-block;position:relative;margin-right:5px;vertical-align:-1px}
+  .prod-veg::after{content:"";position:absolute;inset:2px;background:var(--green);border-radius:50%}
+  .prod-nonveg{border-color:#B91C1C}
+  .prod-nonveg::after{background:#B91C1C}
+  .prod-stock{font-size:11px;color:var(--red);font-weight:600;margin-top:3px}
+  .add-btn{flex-shrink:0;border:1.5px solid var(--orange);color:var(--orange);background:#fff;padding:7px 16px;border-radius:8px;font-weight:700;font-size:13px;min-width:64px}
+  .add-btn:active{background:var(--orange-light)}
+  .add-btn.disabled{border-color:var(--muted);color:var(--muted);cursor:not-allowed}
+  .qty{display:flex;align-items:center;border:1.5px solid var(--orange);border-radius:8px;overflow:hidden;background:#fff}
+  .qty button{padding:6px 12px;font-weight:800;color:var(--orange);font-size:16px}
+  .qty span{padding:0 8px;font-weight:700;min-width:18px;text-align:center;font-size:14px}
+
+  .cat-label{font-size:13px;font-weight:800;color:var(--muted);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.4px}
+
+  .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:40}
+  .nav-item{flex:1;text-align:center;padding:4px;color:var(--muted);font-size:11px;font-weight:600}
+  .nav-item.active{color:var(--orange)}
+  .nav-item svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+
+  .cart-bar{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;background:var(--green);color:#fff;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;z-index:35;box-shadow:var(--shadow-lg);gap:10px;cursor:pointer}
+  .cart-bar.hidden{display:none}
+  .cart-bar .items{font-weight:700;font-size:14px}
+  .cart-bar .total{font-size:12px;opacity:.9}
+
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet.hidden{display:none}
+  .sheet-card{background:var(--card);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;animation:slideup .22s ease}
+  @keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet-head{position:sticky;top:0;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;z-index:2}
+  .sheet-head h3{font-size:17px;font-weight:800}
+  .sheet-head .close{font-size:22px;color:var(--muted);line-height:1}
+  .ci{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center}
+  .ci-info{flex:1;min-width:0}
+  .ci-name{font-weight:700;font-size:14px}
+  .ci-price{font-size:12px;color:var(--muted);margin-top:2px}
+
+  .coupon-box{margin:14px 16px;background:#FFF8E1;border:1px dashed #E5A300;border-radius:10px;padding:12px}
+  .coupon-box .lab{font-size:12px;font-weight:700;color:#7A4A00;margin-bottom:8px}
+  .coupon-row{display:flex;gap:8px}
+  .coupon-row input{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;outline:none;text-transform:uppercase}
+  .coupon-row input:focus{border-color:var(--orange)}
+  .coupon-row button{padding:0 16px;background:var(--orange);color:#fff;border-radius:8px;font-weight:700;font-size:13px}
+  .coupon-applied{display:flex;align-items:center;justify-content:space-between;background:var(--green);color:#fff;border-radius:8px;padding:9px 12px;font-weight:700;font-size:13px}
+  .coupon-applied .rm{font-size:18px;cursor:pointer}
+
+  .offer-list{margin:14px 16px}
+  .offer-card{background:linear-gradient(90deg,#FFF1E6,#FFE3CC);border:1px solid var(--orange);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .offer-card .ico{font-size:20px}
+  .offer-card .o-info{flex:1}
+  .offer-card .o-code{font-weight:800;color:var(--orange-dark);font-size:13px}
+  .offer-card .o-desc{font-size:11px;color:var(--muted)}
+  .offer-card button{padding:6px 12px;background:var(--orange);color:#fff;border-radius:8px;font-size:12px;font-weight:700}
+
+  .bill{padding:16px}
+  .bill-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;color:var(--text)}
+  .bill-row.muted{color:var(--muted)}
+  .bill-row.total{font-size:16px;font-weight:800;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px}
+  .bill-row .free{color:var(--green);font-weight:700}
+  .bill-row .disc{color:var(--green);font-weight:700}
+
+  .addr-box{margin:0 16px 16px;padding:14px;border:1px solid var(--line);border-radius:10px}
+  .addr-box label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+  .addr-box textarea{width:100%;border:none;outline:none;resize:none;font-size:14px;min-height:54px;background:none}
+  .addr-box input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;outline:none;margin-top:8px}
+
+  .addr-pick{display:flex;gap:8px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+  .addr-pick::-webkit-scrollbar{display:none}
+  .addr-pill{flex-shrink:0;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);background:#fff;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .addr-pill.sel{border-color:var(--orange);color:var(--orange);background:var(--orange-light)}
+
+  .pay-opt{margin:0 16px 16px;padding:14px;border:1.5px solid var(--orange);border-radius:10px;display:flex;align-items:center;gap:10px;background:var(--orange-light)}
+  .pay-opt .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pay-opt .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--orange)}
+  .pay-opt .txt{font-weight:700;font-size:14px}
+  .pay-opt .sub{font-size:12px;color:var(--muted)}
+
+  .place-btn{display:block;width:calc(100% - 32px);margin:0 16px 20px;background:var(--orange);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:12px}
+  .place-btn:active{background:var(--orange-dark)}
+  .place-btn:disabled{background:#D0D0D0}
+
+  .order-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .oc-top{display:flex;align-items:center;gap:10px}
+  .oc-emoji{width:44px;height:44px;border-radius:10px;background:var(--orange-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .oc-shop{font-weight:800;font-size:15px}
+  .oc-id{font-size:11px;color:var(--muted)}
+  .oc-amt{margin-left:auto;font-weight:800}
+  .oc-status{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700}
+  .st-placed{background:#FFF8E1;color:#B26A00}
+  .st-accepted{background:#E6F0FF;color:#2563EB}
+  .st-packing{background:#F3E8FF;color:#7C3AED}
+  .st-out{background:var(--orange-light);color:var(--orange-dark)}
+  .st-delivered{background:#E6F6EF;color:var(--green)}
+  .st-rejected{background:#FEE2E2;color:var(--red)}
+  .oc-items{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .oc-time{font-size:11px;color:var(--muted);margin-top:6px}
+  .empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  .empty .big{font-size:50px;margin-bottom:10px}
+  .empty h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+
+  .track{padding:16px}
+  .track-shop{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .track-shop .emo{width:48px;height:48px;border-radius:10px;background:var(--orange-light);display:flex;align-items:center;justify-content:center;font-size:26px}
+  .track-shop .nm{font-weight:800;font-size:17px}
+  .track-shop .id{font-size:12px;color:var(--muted)}
+  .eta-pill{display:inline-block;background:#E6F0FF;color:#2563EB;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;margin-top:8px}
+  .steps{margin-top:18px}
+  .step{display:flex;gap:14px;position:relative;padding-bottom:22px}
+  .step:last-child{padding-bottom:0}
+  .step .dot{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff;z-index:1}
+  .step.done .dot{border-color:var(--green);background:var(--green);color:#fff}
+  .step.active .dot{border-color:var(--orange);background:var(--orange);color:#fff}
+  .step::before{content:"";position:absolute;left:11px;top:24px;bottom:-2px;width:2.5px;background:var(--line);z-index:0}
+  .step:last-child::before{display:none}
+  .step.done::before{background:var(--green)}
+  .step.active::before{background:var(--orange)}
+  .step .info{flex:1;padding-top:1px}
+  .step .info .t{font-weight:700;font-size:14px}
+  .step .info .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .step.pending .info .t{color:var(--muted)}
+
+  .map-cta{display:block;text-align:center;background:#E6F0FF;color:#2563EB;padding:12px;border-radius:10px;font-weight:700;font-size:13px;margin-top:14px;text-decoration:none}
+
+  .login-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-modal.hidden{display:none}
+  .login-card{background:#fff;border-radius:16px;padding:24px;max-width:360px;width:100%}
+  .login-card h3{font-size:18px;font-weight:800;margin-bottom:6px}
+  .login-card p{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .login-card input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:15px;outline:none;margin-bottom:8px}
+  .login-card input:focus{border-color:var(--orange)}
+  .login-card button{width:100%;background:var(--orange);color:#fff;font-weight:700;padding:13px;border-radius:10px;font-size:15px}
+
+  .hidden{display:none!important}
+  .fade{animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:600;z-index:60;animation:toast .25s ease;white-space:nowrap}
+  @keyframes toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+  .spinner{display:inline-block;width:18px;height:18px;border:2.5px solid var(--orange-light);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader-wrap{text-align:center;padding:60px 20px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="view-home">
+  <div class="topbar">
+    <div class="loc-row">
+      <span class="dot"></span>
+      <div>
+        <div class="brand">Giridih Bazaar</div>
+        <div class="loc-txt">Giridih, Jharkhand</div>
+        <div class="loc-sub" id="custGreet">Apne local dukaano se ghar baithe order karein</div>
+      </div>
+    </div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" placeholder="Dukaan ya saman dhundiye...">
+    </div>
+  </div>
+  <div class="offer-banner">🎉 NEW: First order par ₹50 off — coupon <b>FIRST50</b> lagao!</div>
+  <div class="wrap">
+    <div class="cats" id="catPills"></div>
+    <div class="sec-title">Aapke local dukaane <span class="sub" id="shopCount"></span></div>
+    <div id="shopList"><div class="loader-wrap"><span class="spinner"></span><p style="margin-top:10px">Dukaanein load ho rahi hain...</p></div></div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div id="view-shop" class="hidden">
+  <div class="backbar"><span class="bk" onclick="goHome()">‹</span><span class="tt" id="shopTitle">Dukaan</span></div>
+  <div id="shopDetail"></div>
+</div>
+
+<!-- ORDERS -->
+<div id="view-orders" class="hidden">
+  <div class="backbar"><span class="tt">Mere Orders</span></div>
+  <div class="wrap" style="padding-top:8px"><div id="ordersList"></div></div>
+</div>
+
+<!-- TRACK -->
+<div id="view-track" class="hidden">
+  <div class="backbar"><span class="bk" onclick="showOrders()">‹</span><span class="tt">Order Tracking</span></div>
+  <div id="trackBody"></div>
+</div>
+
+<!-- CART SHEET -->
+<div class="sheet hidden" id="cartSheet" onclick="if(event.target===this)closeCart()">
+  <div class="sheet-card">
+    <div class="sheet-head"><h3>Aapka Cart</h3><span class="close" onclick="closeCart()">×</span></div>
+    <div id="cartItems"></div>
+    <div class="offer-list" id="offerList"></div>
+    <div class="coupon-box">
+      <div class="lab">🎟️ Coupon lagaao (optional)</div>
+      <div id="couponArea"></div>
+    </div>
+    <div class="bill">
+      <div class="bill-row"><span>Item total</span><span id="billItems">₹0</span></div>
+      <div class="bill-row muted"><span>Delivery fee</span><span id="billFee">₹0</span></div>
+      <div class="bill-row muted hidden" id="discRow"><span>Coupon discount</span><span class="disc" id="billDisc">−₹0</span></div>
+      <div class="bill-row total"><span>To Pay</span><span id="billTotal">₹0</span></div>
+    </div>
+    <div class="addr-box">
+      <label>📋 Delivery Address</label>
+      <div class="addr-pick" id="savedAddrPills"></div>
+      <textarea id="addrArea" placeholder="Ghar no, gali, area, landmark... e.g. Main Road, near Hanuman Mandir, Giridih"></textarea>
+      <input id="addrPhone" type="tel" placeholder="📱 Mobile number" maxlength="10">
+    </div>
+    <div class="pay-opt">
+      <span class="radio"></span>
+      <div><div class="txt">Cash on Delivery</div><div class="sub">पैसे delivery par dena hai</div></div>
+    </div>
+    <button class="place-btn" id="placeBtn" onclick="placeOrder()">Order Place Karein • <span id="placeAmt">₹0</span></button>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="login-modal hidden" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="login-card">
+    <h3>📱 Phone number daalein</h3>
+    <p>Order history aur saved addresses ke liye.</p>
+    <input id="loginPhone" type="tel" maxlength="10" placeholder="10-digit mobile">
+    <button onclick="doLogin()">Continue</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="nav-item active" data-nav="home" onclick="navTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home
+  </div>
+  <div class="nav-item" data-nav="search" onclick="navTo('home');document.getElementById('searchInput').focus()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search
+  </div>
+  <div class="nav-item" data-nav="orders" onclick="navTo('orders')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Orders
+  </div>
+  <div class="nav-item" data-nav="account" onclick="showAccount()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0 1 16 0"/></svg>Account
+  </div>
+</div>
+
+<div class="cart-bar hidden" id="cartBar" onclick="openCart()">
+  <div><div class="items"><span id="cartCount">0</span> item • <span id="cartAmt">₹0</span></div><div class="total">View cart</div></div>
+  <div class="total">View Cart ›</div>
+</div>
+
+<script>
+/* ============ API CLIENT ============ */
+const API = {
+  async get(p){ const r=await fetch(p); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); },
+  async post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); },
+  async put(p,b){ const r=await fetch(p,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); },
+  async del(p){ const r=await fetch(p,{method:'DELETE'}); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); }
+};
+
+/* ============ STATE ============ */
+const CATEGORIES = [
+  {id:'all', name:'Sab kuch', emoji:'🛒'},
+  {id:'veggies', name:'Sabzi', emoji:'🥔'},
+  {id:'atta_rice', name:'Atta-Chawal', emoji:'🌾'},
+  {id:'dal', name:'Dal', emoji:'🫘'},
+  {id:'oil_ghee', name:'Tel-Ghee', emoji:'🫒'},
+  {id:'masala', name:'Masale', emoji:'🧂'},
+  {id:'tea', name:'Chai-Nashta', emoji:'🍵'},
+  {id:'dairy', name:'Dairy', emoji:'🥛'},
+  {id:'snacks', name:'Biscuit-Namkeen', emoji:'🍪'},
+  {id:'household', name:'Saaman', emoji:'🧼'},
+];
+const CART_KEY='gb_cart_v2', CUST_KEY='gb_customer_v2';
+let state = {
+  view:'home', activeShop:null, activeCat:'all', search:'',
+  cart:{ shopId:null, items:{} },
+  coupon:null, discount:0,
+  customer:null, savedAddresses:[],
+  trackOrderId:null, _trackTimer:null,
+};
+function loadCart(){ try{ const c=JSON.parse(localStorage.getItem(CART_KEY)||'null'); if(c) state.cart=c; }catch(e){} }
+function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); updateCartBar(); }
+function loadCustomer(){ try{ state.customer=JSON.parse(localStorage.getItem(CUST_KEY)||'null'); }catch(e){} }
+
+/* ============ HELPERS ============ */
+function inr(n){ return '₹'+Number(n||0).toLocaleString('en-IN'); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function timeAgo(ts){ const s=Math.floor(Date.now()/1000-ts); if(s<60) return 'abhi'; if(s<3600) return Math.floor(s/60)+' min pehle'; if(s<86400) return Math.floor(s/3600)+' ghante pehle'; return Math.floor(s/86400)+' din pehle'; }
+function statusMeta(st){ const m={placed:{label:'Order Placed',cls:'st-placed',icon:'🆕',step:0},accepted:{label:'Dukaan ne accept kiya',cls:'st-accepted',icon:'✅',step:1},packing:{label:'Packing ho raha',cls:'st-packing',icon:'📦',step:2},out:{label:'Out for Delivery',cls:'st-out',icon:'🛵',step:3},delivered:{label:'Delivered',cls:'st-delivered',icon:'🎉',step:4},rejected:{label:'Reject ho gaya',cls:'st-rejected',icon:'❌',step:-1}}; return m[st]||m.placed; }
+function gmapsUrl(lat,lng,label){ return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`; }
+function gmapsDirUrl(flat,flng,tlat,tlng){ return `https://www.google.com/maps/dir/?api=1&origin=${flat},${flng}&destination=${tlat},${tlng}`; }
+
+/* ============ CUSTOMER LOGIN ============ */
+async function doLogin(){
+  const phone=document.getElementById('loginPhone').value.trim();
+  if(!/^[6-9]\d{9}$/.test(phone)){ toast('Sahi 10-digit mobile likhein'); return; }
+  try{
+    const r=await API.post('/api/customers',{phone});
+    state.customer=r.customer;
+    localStorage.setItem(CUST_KEY, JSON.stringify(state.customer));
+    closeLogin();
+    await loadSavedAddresses();
+    updateGreet();
+    toast('Welcome! Login ho gaya 🎉');
+  }catch(e){ toast(e.error||'Login fail'); }
+}
+function closeLogin(){ document.getElementById('loginModal').classList.add('hidden'); }
+function showLogin(){ document.getElementById('loginModal').classList.remove('hidden'); document.getElementById('loginPhone').value=state.customer?.phone||''; }
+function updateGreet(){ document.getElementById('custGreet').textContent = state.customer? `Namaste! 🙏 Phone: ${state.customer.phone}` : 'Apne local dukaano se ghar baithe order karein'; }
+async function loadSavedAddresses(){
+  if(!state.customer) return;
+  try{ const r=await API.get(`/api/addresses/${state.customer.id}`); state.savedAddresses=r.addresses; }
+  catch(e){ state.savedAddresses=[]; }
+}
+function showAccount(){
+  if(!state.customer){ showLogin(); return; }
+  toast(`Logged in: ${state.customer.phone} | ${state.savedAddresses.length} saved addresses`);
+}
+
+/* ============ HOME ============ */
+let allShops=[];
+async function loadShops(){
+  try{
+    const r=await API.get('/api/shops');
+    allShops=r.shops;
+    renderHome();
+  }catch(e){ document.getElementById('shopList').innerHTML='<div class="empty"><div class="big">⚠️</div><h3>Load nahi hua</h3><p>'+ (e.error||'Server se connect nahi ho paya') +'</p></div>'; }
+}
+function renderHome(){
+  let shops=allShops;
+  const q=state.search.trim().toLowerCase();
+  if(q){ shops=shops.filter(s=> s.name.toLowerCase().includes(q) || (s.products||[]).some(p=>p.name.toLowerCase().includes(q)||p.description.toLowerCase().includes(q))); }
+  if(state.activeCat!=='all'){ shops=shops.filter(s=> (s.products||[]).some(p=>p.category===state.activeCat)); }
+  document.getElementById('shopCount').textContent=shops.length+' dukaanein';
+  const list=document.getElementById('shopList');
+  if(shops.length===0){ list.innerHTML='<div class="empty"><div class="big">🔍</div><h3>Koi dukaan nahi mili</h3><p>Doosra naam ya category try karein</p></div>'; return; }
+  list.innerHTML=shops.map(s=>{
+    const inStock=(s.products||[]).filter(p=>p.stock).length;
+    return `<div class="shop fade" onclick="openShop('${s.id}')">
+      <div class="shop-img">${s.emoji}
+        <span class="badge ${s.open?'':'off'}">${s.open?'Open':'Closed'}</span>
+        ${s.delivery_fee>0?`<span class="fee">🛵 ₹${s.delivery_fee} delivery</span>`:`<span class="fee" style="color:var(--green)">🛵 FREE</span>`}
+        <span class="rating">★ ${s.rating}</span>
+      </div>
+      <div class="shop-body">
+        <div class="shop-name">${s.name}</div>
+        <div class="shop-meta"><span>🛵 ${s.delivery_time}</span><span>📍 ${s.area}</span>${s.min_order>0?`<span>Min ${inr(s.min_order)}</span>`:''}</div>
+        <div class="shop-cats">${inStock} items available</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderCatPills(){
+  document.getElementById('catPills').innerHTML=CATEGORIES.map(c=>`<div class="cat-pill ${state.activeCat===c.id?'active':''}" onclick="setCat('${c.id}')">${c.emoji} ${c.name}</div>`).join('');
+}
+function setCat(id){ state.activeCat=id; renderCatPills(); renderHome(); }
+
+/* ============ SHOP DETAIL ============ */
+async function openShop(id){
+  state.activeShop=id; state.view='shop'; show('view-shop');
+  document.getElementById('shopDetail').innerHTML='<div class="loader-wrap"><span class="spinner"></span><p style="margin-top:10px">Products load ho rahe...</p></div>';
+  document.getElementById('shopTitle').textContent='...';
+  try{
+    const r=await API.get(`/api/shops/${id}`);
+    renderShop(r.shop);
+  }catch(e){ document.getElementById('shopDetail').innerHTML='<div class="empty"><h3>Load nahi hua</h3></div>'; }
+}
+function renderShop(s){
+  document.getElementById('shopTitle').textContent=s.name;
+  const head=`<div class="sh-head">
+    <div class="sh-name">${s.emoji} ${s.name}</div>
+    <div class="sh-meta"><span>★ ${s.rating}</span><span>🛵 ${s.delivery_time}</span><span>📍 ${s.area}</span>${s.min_order>0?`<span>Min order ${inr(s.min_order)}</span>`:''}</div>
+    <div class="sh-stripe">
+      <span class="chip ${s.open?'green':'gray'}">${s.open?'● Open abhi':'● Closed'}</span>
+      <span class="chip">💵 COD</span>
+      <span class="chip">🛵 ${s.delivery_fee>0?'Delivery ₹'+s.delivery_fee:'FREE delivery'}</span>
+    </div>
+    <a class="map-btn" target="_blank" href="${gmapsUrl(s.lat,s.lng,s.name)}">📍 Dukaan Google Maps par dekho →</a>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">${s.description||''}</div>
+  </div>`;
+  let body='<div class="wrap" style="padding-top:14px">';
+  const grouped={};
+  (s.products||[]).forEach(p=>{ if(!grouped[p.category]) grouped[p.category]=[]; grouped[p.category].push(p); });
+  CATEGORIES.forEach(c=>{
+    if(c.id==='all') return;
+    const items=grouped[c.id]; if(!items||!items.length) return;
+    body+=`<div class="cat-label">${c.emoji} ${c.name} (${items.length})</div>`;
+    items.forEach(p=>{
+      const inCart = state.cart.shopId===s.id ? (state.cart.items[p.id]||0) : 0;
+      const cartShop = state.cart.shopId;
+      const blocked = cartShop && cartShop!==s.id;
+      const off = p.mrp>p.price ? Math.round((p.mrp-p.price)/p.mrp*100) : 0;
+      body+=`<div class="prod">
+        <div class="prod-img">${p.emoji}</div>
+        <div class="prod-info">
+          <div class="prod-name"><span class="prod-veg ${p.veg?'':'prod-nonveg'}"></span>${p.name}</div>
+          <div class="prod-desc">${p.description}</div>
+          <div class="prod-price">${inr(p.price)} ${p.mrp>p.price?`<span class="prod-mrp">${inr(p.mrp)}</span><span class="prod-off">${off}% OFF</span>`:''}</div>
+          ${!p.stock?'<div class="prod-stock">Out of stock</div>':''}
+        </div>
+        ${p.stock? (inCart>0 ? `<div class="qty"><button onclick="dec('${p.id}')">−</button><span>${inCart}</span><button onclick="inc('${p.id}')">+</button></div>` : `<button class="add-btn ${blocked?'disabled':''}" onclick="addToCart('${p.id}')">${blocked?'Add':'ADD'}</button>`) : `<button class="add-btn disabled">N/A</button>`}
+      </div>`;
+    });
+  });
+  body+='<div style="height:80px"></div></div>';
+  document.getElementById('shopDetail').innerHTML=head+body;
+}
+
+/* ============ CART ============ */
+function addToCart(pid){
+  const s=allShops.find(x=>x.id===state.activeShop); if(!s) return;
+  const p=(s.products||[]).find(x=>x.id===pid);
+  if(!p||!p.stock) return;
+  if(state.cart.shopId && state.cart.shopId!==s.id){ toast('Cart me dusri dukaan ke items hain. Pehle cart clear karein.'); return; }
+  state.cart.shopId=s.id;
+  state.cart.items[pid]=(state.cart.items[pid]||0)+1;
+  saveCart(); renderShop(s); toast('Cart me add hua');
+}
+function inc(pid){ state.cart.items[pid]=(state.cart.items[pid]||0)+1; saveCart(); renderShop(allShops.find(x=>x.id===state.activeShop)); updateCartSheet(); }
+function dec(pid){
+  if(!state.cart.items[pid]) return;
+  state.cart.items[pid]--;
+  if(state.cart.items[pid]<=0) delete state.cart.items[pid];
+  if(!Object.keys(state.cart.items).length){ state.cart.shopId=null; state.coupon=null; state.discount=0; }
+  saveCart(); renderShop(allShops.find(x=>x.id===state.activeShop)); updateCartSheet();
+}
+function cartCount(){ return Object.values(state.cart.items).reduce((a,b)=>a+b,0); }
+function cartItemTotal(){
+  const s=allShops.find(x=>x.id===state.cart.shopId); if(!s) return 0;
+  let t=0; for(const pid in state.cart.items){ const p=(s.products||[]).find(x=>x.id===pid); if(p) t+=p.price*state.cart.items[pid]; }
+  return t;
+}
+function cartDeliveryFee(){
+  const s=allShops.find(x=>x.id===state.cart.shopId); if(!s) return 0;
+  return cartItemTotal()>=299 ? 0 : (s.delivery_fee||0);
+}
+function cartTotal(){ return Math.max(0, cartItemTotal()+cartDeliveryFee()-state.discount); }
+function updateCartBar(){
+  const bar=document.getElementById('cartBar');
+  if(state.view==='shop' && cartCount()>0){ bar.classList.remove('hidden'); document.getElementById('cartCount').textContent=cartCount(); document.getElementById('cartAmt').textContent=inr(cartTotal()); }
+  else bar.classList.add('hidden');
+}
+async function openCart(){
+  if(cartCount()===0){ toast('Cart khali hai'); return; }
+  document.getElementById('cartSheet').classList.remove('hidden');
+  state.coupon=null; state.discount=0;
+  await renderOffers();
+  await renderSavedAddrPills();
+  document.getElementById('addrPhone').value=state.customer?.phone||'';
+  if(state.customer?.phone){ document.getElementById('addrPhone').readOnly=true; }
+  updateCartSheet();
+}
+function closeCart(){ document.getElementById('cartSheet').classList.add('hidden'); }
+async function renderOffers(){
+  const el=document.getElementById('offerList');
+  try{
+    const r=await API.get(`/api/offers/${state.cart.shopId}`);
+    el.innerHTML = r.offers.length ? '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">🎁 Available offers:</div>' + r.offers.map(o=>`<div class="offer-card"><div class="ico">🎟️</div><div class="o-info"><div class="o-code">${o.code}</div><div class="o-desc">${o.description||''} • Min ${inr(o.min_order)}</div></div><button onclick="applyCoupon('${o.code}')">Apply</button></div>`).join('') : '';
+  }catch(e){ el.innerHTML=''; }
+}
+function renderCouponInput(){
+  const el=document.getElementById('couponArea');
+  if(state.coupon){
+    el.innerHTML=`<div class="coupon-applied"><span>🎟️ ${state.coupon} applied — ${inr(state.discount)} off</span><span class="rm" onclick="removeCoupon()">×</span></div>`;
+  } else {
+    el.innerHTML=`<div class="coupon-row"><input id="couponInput" placeholder="Coupon code" maxlength="20"><button onclick="applyCouponFromInput()">Apply</button></div>`;
+  }
+}
+async function applyCouponFromInput(){
+  const c=document.getElementById('couponInput').value.trim();
+  if(!c) return;
+  await applyCoupon(c);
+}
+async function applyCoupon(code){
+  const itemTotal=cartItemTotal();
+  try{
+    const r=await API.post('/api/coupon/validate',{code, shopId:state.cart.shopId, itemTotal});
+    state.coupon=r.code; state.discount=r.discount;
+    renderCouponInput(); updateCartSheet(); toast(`Coupon ${r.code} lag gaya! ${inr(r.discount)} off 🎉`);
+  }catch(e){ toast(e.error||'Invalid coupon'); }
+}
+function removeCoupon(){ state.coupon=null; state.discount=0; renderCouponInput(); updateCartSheet(); }
+async function renderSavedAddrPills(){
+  const el=document.getElementById('savedAddrPills');
+  if(!state.customer || !state.savedAddresses.length){ el.innerHTML=''; return; }
+  el.innerHTML = state.savedAddresses.map(a=>`<div class="addr-pill" onclick="useAddr(this,'${a.id}')">${a.label}: ${a.full_address}</div>`).join('');
+}
+function useAddr(el,id){
+  document.querySelectorAll('.addr-pill').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  const a=state.savedAddresses.find(x=>x.id===id);
+  if(a) document.getElementById('addrArea').value=a.full_address;
+}
+function updateCartSheet(){
+  const s=allShops.find(x=>x.id===state.cart.shopId);
+  const el=document.getElementById('cartItems');
+  if(!s || cartCount()===0){ el.innerHTML='<div class="empty"><div class="big">🛒</div><h3>Cart khali hai</h3></div>';
+    ['billItems','billFee','billTotal','placeAmt'].forEach(i=>document.getElementById(i).textContent=inr(0));
+    document.getElementById('discRow').classList.add('hidden'); renderCouponInput(); return; }
+  el.innerHTML=`<div style="padding:8px 16px;font-size:12px;color:var(--muted);font-weight:700">${s.emoji} ${s.name}</div>` +
+    Object.keys(state.cart.items).map(pid=>{
+      const p=(s.products||[]).find(x=>x.id===pid); const q=state.cart.items[pid];
+      return `<div class="ci"><div class="prod-img" style="width:48px;height:48px;font-size:22px">${p.emoji}</div><div class="ci-info"><div class="ci-name">${p.name}</div><div class="ci-price">${inr(p.price)} × ${q}</div></div><div class="qty"><button onclick="dec('${p.id}')">−</button><span>${q}</span><button onclick="inc('${p.id}')">+</button></div></div>`;
+    }).join('');
+  const it=cartItemTotal(), fee=cartDeliveryFee(), disc=state.discount, tot=cartTotal();
+  document.getElementById('billItems').textContent=inr(it);
+  document.getElementById('billFee').innerHTML= fee>0?inr(fee):`<span class="free">FREE</span>`;
+  if(disc>0){ document.getElementById('discRow').classList.remove('hidden'); document.getElementById('billDisc').textContent='−'+inr(disc); }
+  else document.getElementById('discRow').classList.add('hidden');
+  document.getElementById('billTotal').textContent=inr(tot);
+  document.getElementById('placeAmt').textContent=inr(tot);
+  renderCouponInput();
+}
+
+/* ============ PLACE ORDER ============ */
+async function placeOrder(){
+  if(cartCount()===0){ toast('Cart khali hai'); return; }
+  const addr=document.getElementById('addrArea').value.trim();
+  const phone=document.getElementById('addrPhone').value.trim();
+  if(!addr || addr.length<8){ toast('Pura address likhein'); return; }
+  if(!/^[6-9]\d{9}$/.test(phone)){ toast('Sahi 10-digit mobile likhein'); return; }
+  const btn=document.getElementById('placeBtn'); btn.disabled=true; btn.innerHTML='Order place ho raha... <span class="spinner"></span>';
+  try{
+    let cust=state.customer;
+    if(!cust || cust.phone!==phone){
+      const cr=await API.post('/api/customers',{phone});
+      cust=cr.customer; state.customer=cust; localStorage.setItem(CUST_KEY,JSON.stringify(cust));
+    }
+    if(!state.savedAddresses.some(a=>a.full_address===addr)){
+      try{ const ar=await API.post('/api/addresses',{customer_id:cust.id,label:'Home',full_address:addr}); state.savedAddresses.unshift(ar.address); }
+      catch(e){}
+    }
+    const items=Object.keys(state.cart.items).map(pid=>({id:pid, qty:state.cart.items[pid]}));
+    const r=await API.post('/api/orders',{
+      shopId:state.cart.shopId, customerId:cust.id, customerName:cust.name||'', customerPhone:phone,
+      address:addr, items, offerCode:state.coupon
+    });
+    state.cart={shopId:null,items:{}}; state.coupon=null; state.discount=0; saveCart();
+    closeCart();
+    toast('Order place ho gaya! 🎉');
+    state.trackOrderId=r.orderId; showTrack(r.orderId);
+  }catch(e){ toast(e.error||'Order fail'); }
+  finally{ btn.disabled=false; }
+}
+
+/* ============ ORDERS LIST ============ */
+async function renderOrders(){
+  const el=document.getElementById('ordersList');
+  if(!state.customer?.phone){
+    el.innerHTML='<div class="empty"><div class="big">📱</div><h3>Phone login karein</h3><p>Order history dekhne ke liye phone number daalein</p><button class="place-btn" style="margin-top:14px;width:auto;display:inline-block" onclick="showLogin()">Login karein →</button></div>';
+    return;
+  }
+  el.innerHTML='<div class="loader-wrap"><span class="spinner"></span><p style="margin-top:10px">Orders load ho rahe...</p></div>';
+  try{
+    const r=await API.get(`/api/orders/by-phone/${state.customer.phone}`);
+    if(!r.orders.length){ el.innerHTML='<div class="empty"><div class="big">📦</div><h3>Koi order nahi abhi</h3><p>Home se order karna shuru karein</p></div>'; return; }
+    el.innerHTML=r.orders.map(o=>{
+      const sm=statusMeta(o.status);
+      return `<div class="order-card" onclick="showTrack('${o.id}')">
+        <div class="oc-top"><div class="oc-emoji">📦</div><div><div class="oc-shop">Shop</div><div class="oc-id">#${o.id}</div></div><div class="oc-amt">${inr(o.total)}</div></div>
+        <div class="oc-status ${sm.cls}">${sm.icon} ${sm.label}</div>
+        <div class="oc-items">${o.items.map(i=>`${i.qty}× ${i.name}`).join(', ')}</div>
+        <div class="oc-time">${timeAgo(o.created_at)} • COD</div>
+      </div>`;
+    }).join('');
+  }catch(e){ el.innerHTML='<div class="empty"><h3>Load nahi hua</h3></div>'; }
+}
+
+/* ============ TRACKING ============ */
+async function showTrack(orderId){
+  state.view='track'; state.trackOrderId=orderId; show('view-track');
+  document.getElementById('trackBody').innerHTML='<div class="loader-wrap"><span class="spinner"></span></div>';
+  await renderTrack();
+  window.scrollTo(0,0);
+  if(state._trackTimer) clearInterval(state._trackTimer);
+  state._trackTimer=setInterval(()=>{ if(state.view==='track') renderTrack(); else { clearInterval(state._trackTimer); state._trackTimer=null; } }, 4000);
+}
+async function renderTrack(){
+  try{
+    const r=await API.get(`/api/orders/${state.trackOrderId}`);
+    const o=r.order, shop=r.shop;
+    const steps=[
+      {title:'Order Placed', sub:'Aapka order dukaan ko bhej diya gaya hai'},
+      {title:'Dukaan ne Accept kiya', sub:'Dukaan wala order taiyar kar raha hai'},
+      {title:'Packing ho raha', sub:'Saaman pack kiya ja raha hai'},
+      {title:'Out for Delivery', sub:'Delivery boy nikal gaya hai'},
+      {title:'Delivered', sub:'Order pahunch gaya. Thanks!'},
+    ];
+    let st = o.status==='rejected'?-1 : statusMeta(o.status).step;
+    const stepsHtml=steps.map((s,i)=>{
+      let cls = i<st?'done':(i===st?'active':'pending');
+      if(st===-1) cls='pending';
+      return `<div class="step ${cls}"><div class="dot">${i<st?'✓':(i+1)}</div><div class="info"><div class="t">${s.title}</div><div class="s">${s.sub}</div></div></div>`;
+    }).join('');
+    const rejectNote = o.status==='rejected' ? `<div class="oc-status st-rejected" style="margin-top:14px">❌ Dukaan ne reject kar diya. Kisi aur dukaan se try karein.</div>` : '';
+    const mapCta = (o.status==='out'||o.status==='delivered') && o.lat && shop.lat ?
+      `<a class="map-cta" target="_blank" href="${gmapsDirUrl(shop.lat,shop.lng,o.lat,o.lng)}">📍 Delivery route Google Maps par dekho →</a>` :
+      `<a class="map-cta" target="_blank" href="${gmapsUrl(shop.lat,shop.lng,shop.name)}">📍 Dukaan Google Maps par dekho →</a>`;
+    document.getElementById('trackBody').innerHTML=`<div class="track">
+      <div class="track-shop"><div class="emo">${shop.emoji||'📦'}</div><div><div class="nm">${shop.name}</div><div class="id">Order #${o.id} • ${inr(o.total)} • COD</div></div></div>
+      <div class="eta-pill">⏱️ Expected: ${o.eta_minutes||30} min</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:12px">📋 ${o.address}<br>📱 ${o.customer_phone}</div>
+      <div style="font-size:13px;margin-top:10px;padding:10px;background:var(--card);border-radius:10px;border:1px solid var(--line)">
+        ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:3px 0"><span>${i.emoji} ${i.qty}× ${i.name}</span><span>${inr(i.price*i.qty)}</span></div>`).join('')}
+        <div style="font-size:12px;color:var(--muted);padding:3px 0;margin-top:4px;border-top:1px dotted var(--line)">Item ${inr(o.item_total)} + Delivery ${inr(o.delivery_fee)}${o.discount?` − Disc ${inr(o.discount)}`:''}</div>
+        <div style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px;display:flex;justify-content:space-between;font-weight:800"><span>Total</span><span>${inr(o.total)}</span></div>
+      </div>
+      ${mapCta}
+      <div class="steps">${stepsHtml}</div>
+      ${rejectNote}
+      <div style="height:30px"></div>
+    </div>`;
+  }catch(e){ document.getElementById('trackBody').innerHTML='<div class="empty"><h3>Order load nahi hua</h3></div>'; }
+}
+
+/* ============ NAV ============ */
+function show(id){
+  ['view-home','view-shop','view-orders','view-track'].forEach(v=>document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(id==='view-home') document.querySelector('[data-nav="home"]').classList.add('active');
+  if(id==='view-orders') document.querySelector('[data-nav="orders"]').classList.add('active');
+  updateCartBar();
+}
+function navTo(v){ if(v==='home') goHome(); else if(v==='orders') showOrders(); }
+function goHome(){ state.view='home'; state.activeShop=null; show('view-home'); renderHome(); window.scrollTo(0,0); }
+function showOrders(){ state.view='orders'; show('view-orders'); renderOrders(); window.scrollTo(0,0); }
+
+document.getElementById('searchInput').addEventListener('input',(e)=>{ state.search=e.target.value; renderHome(); });
+
+/* ============ INIT ============ */
+loadCart(); loadCustomer();
+renderCatPills();
+loadShops();
+updateCartBar();
+updateGreet();
+if(state.customer) loadSavedAddresses();
+</script>
+</body>
+</html>

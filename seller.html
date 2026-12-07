@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF6B00">
+<title>Giridih Bazaar — Seller App (Dukaan)</title>
+<style>
+  :root{
+    --orange:#FF6B00; --orange-dark:#E55F00; --orange-light:#FFF1E6;
+    --green:#1BA672; --red:#E84A4A; --text:#1A1A1A; --muted:#6B7280;
+    --bg:#F7F7F8; --card:#FFFFFF; --line:#ECECEC;
+    --shadow:0 2px 8px rgba(0,0,0,.06); --shadow-lg:0 8px 24px rgba(0,0,0,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--text);background:var(--bg);line-height:1.45}
+  body{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:64px;position:relative}
+  @media(min-width:560px){body{box-shadow:0 0 40px rgba(0,0,0,.08)}}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,textarea,select{font-family:inherit}
+
+  .topbar{position:sticky;top:0;z-index:30;background:var(--orange);color:#fff;padding:12px 16px;box-shadow:var(--shadow)}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .brand-row .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px}
+  .brand-row .logout{font-size:12px;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:8px}
+  .loc-row{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.95}
+  .loc-row .dot{width:8px;height:8px;border-radius:50%;background:#fff}
+
+  .status-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+  .status-bar .lbl{font-size:13px;font-weight:700}
+  .status-bar .sub{font-size:11px;color:var(--muted)}
+  .toggle{display:flex;background:#F0F0F0;border-radius:8px;padding:3px}
+  .toggle button{padding:8px 16px;font-size:12px;font-weight:700;border-radius:6px;color:var(--muted)}
+  .toggle button.on-open{background:var(--green);color:#fff}
+  .toggle button.on-closed{background:var(--muted);color:#fff}
+
+  .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .tab{flex:1;padding:14px 4px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);border-bottom:2.5px solid transparent}
+  .tab.active{color:var(--orange);border-color:var(--orange)}
+  .tab .badge{display:inline-block;background:var(--orange);color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+
+  .wrap{padding:14px 16px}
+  .hidden{display:none!important}
+
+  .order{background:var(--card);border-radius:var(--radius);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden;border-left:4px solid var(--orange)}
+  .order.acc{border-left-color:var(--green)}
+  .order.rej{border-left-color:var(--red)}
+  .o-head{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+  .o-head .id{font-weight:800;font-size:14px}
+  .o-head .time{font-size:11px;color:var(--muted)}
+  .o-head .amt{margin-left:auto;font-weight:800;font-size:15px}
+  .o-cust{padding:10px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);line-height:1.6}
+  .o-cust b{color:var(--text);font-weight:700}
+  .o-items{padding:6px 14px}
+  .o-item{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+  .o-item .n{font-weight:600}
+  .o-item .p{color:var(--muted)}
+  .o-foot{padding:12px 14px;display:flex;gap:8px;border-top:1px solid var(--line);background:#FAFAFA}
+  .o-btn{flex:1;padding:11px;border-radius:10px;font-weight:700;font-size:13px;text-align:center}
+  .btn-accept{background:var(--green);color:#fff}
+  .btn-reject{background:#FFF;color:var(--red);border:1.5px solid var(--red)}
+  .btn-step{background:var(--orange);color:#fff}
+  .btn-done{background:#E6F6EF;color:var(--green);border:1.5px solid var(--green)}
+  .o-map{display:block;text-align:center;background:#E6F0FF;color:#2563EB;padding:8px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px;text-decoration:none}
+
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+  .pill-new{background:#FFF8E1;color:#B26A00}
+  .pill-accepted{background:#E6F0FF;color:#2563EB}
+  .pill-packing{background:#F3E8FF;color:#7C3AED}
+  .pill-out{background:var(--orange-light);color:var(--orange-dark)}
+  .pill-delivered{background:#E6F6EF;color:var(--green)}
+  .pill-rejected{background:#FEE2E2;color:var(--red)}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  .empty .big{font-size:50px;margin-bottom:10px}
+  .empty h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border-radius:12px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+  .stat .num{font-size:22px;font-weight:800;color:var(--orange)}
+  .stat .lbl{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .stat.g .num{color:var(--green)}
+  .stat.b .num{color:var(--text)}
+
+  .prod-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
+  .prod-row .emo{width:42px;height:42px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .prod-row .info{flex:1;min-width:0}
+  .prod-row .nm{font-weight:700;font-size:14px}
+  .prod-row .pr{font-size:12px;color:var(--muted)}
+  .prod-row .edit{font-size:12px;color:var(--orange);font-weight:700;padding:4px 8px}
+  .stock-toggle{display:flex;background:#F0F0F0;border-radius:8px;padding:2px;flex-shrink:0}
+  .stock-toggle button{padding:6px 10px;font-size:11px;font-weight:700;border-radius:6px;color:var(--muted)}
+  .stock-toggle button.in{background:var(--green);color:#fff}
+  .stock-toggle button.out{background:var(--muted);color:#fff}
+
+  .section-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .section-card h3{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+  .section-card h3 .add{font-size:12px;color:var(--orange);font-weight:700;cursor:pointer}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;outline:none;background:#fff}
+  .field input:focus,.field select:focus{border-color:var(--orange)}
+  .row2{display:flex;gap:8px}
+  .row2>div{flex:1}
+  .save-btn{display:block;width:100%;margin-top:8px;background:var(--orange);color:#fff;font-weight:700;font-size:14px;padding:12px;border-radius:10px}
+
+  .offer-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .offer-row:last-child{border:none}
+  .offer-row .o-info{flex:1}
+  .offer-row .o-code{font-weight:800;font-size:13px;color:var(--orange-dark)}
+  .offer-row .o-desc{font-size:11px;color:var(--muted)}
+  .offer-row .o-toggle{display:flex;background:#F0F0F0;border-radius:6px;padding:2px}
+  .offer-row .o-toggle button{padding:5px 8px;font-size:10px;font-weight:700;border-radius:4px;color:var(--muted)}
+  .offer-row .o-toggle button.act{background:var(--green);color:#fff}
+  .offer-row .o-toggle button.inact{background:var(--muted);color:#fff}
+
+  .add-prod{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;padding:13px 22px;border-radius:24px;font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);z-index:30}
+
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet.hidden{display:none}
+  .sheet-card{background:var(--card);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:18px 18px 0 0;animation:slideup .22s ease}
+  @keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet-head{position:sticky;top:0;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;z-index:2}
+  .sheet-head h3{font-size:17px;font-weight:800}
+  .sheet-head .close{font-size:22px;color:var(--muted);line-height:1}
+
+  #view-login{padding:30px 24px}
+  .login-logo{text-align:center;margin:30px 0}
+  .login-logo .logo{width:80px;height:80px;border-radius:20px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:42px;margin:0 auto 14px;box-shadow:var(--shadow-lg)}
+  .login-logo h1{font-size:22px;font-weight:800}
+  .login-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+  .shop-pick{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+  .shop-pick:active{transform:scale(.98)}
+  .shop-pick.selected{border-color:var(--orange);background:var(--orange-light)}
+  .shop-pick .emo{width:48px;height:48px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+  .shop-pick .nm{font-weight:800;font-size:15px}
+  .shop-pick .ar{font-size:12px;color:var(--muted)}
+  .shop-pick .check{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+  .shop-pick.selected .check{background:var(--orange);border-color:var(--orange)}
+  .pin-box{margin-top:14px}
+  .pin-box label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .pin-box input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:18px;letter-spacing:6px;text-align:center;outline:none}
+  .pin-box input:focus{border-color:var(--orange)}
+  .login-btn{display:block;width:100%;margin-top:14px;background:var(--orange);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:12px}
+  .login-btn:disabled{background:#E0E0E0;color:#999}
+  .register-link{display:block;width:100%;margin-top:10px;background:transparent;color:var(--green);font-weight:700;font-size:14px;padding:12px;border-radius:12px;border:1.5px dashed var(--green)}
+  .register-link:active{background:#E6F6EF}
+
+  .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:40}
+  .nav-item{flex:1;text-align:center;padding:4px;color:var(--muted);font-size:11px;font-weight:600}
+  .nav-item.active{color:var(--orange)}
+  .nav-item svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+
+  .toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:600;z-index:60;animation:toast .25s ease;white-space:nowrap}
+  @keyframes toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+  .spinner{display:inline-block;width:18px;height:18px;border:2.5px solid var(--orange-light);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader-wrap{text-align:center;padding:60px 20px;color:var(--muted)}
+  .fade{animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="view-login">
+  <div class="login-logo">
+    <div class="logo">🏪</div>
+    <h1>Giridih Bazaar</h1>
+    <p>Dukaan Owner / Seller App</p>
+  </div>
+  <h3 style="font-size:14px;font-weight:800;margin-bottom:12px">Apni dukaan select karein:</h3>
+  <div id="loginShopList"><div class="loader-wrap"><span class="spinner"></span><p style="margin-top:10px">Dukaanein load ho rahi hain...</p></div></div>
+  <div class="pin-box">
+    <label>🔐 Owner PIN</label>
+    <input id="loginPin" type="password" maxlength="6" placeholder="••••" value="1234">
+    <p style="font-size:11px;color:var(--muted);margin-top:6px">Demo shops ka PIN: <b>1234</b>. Naye dukaandaar jo PIN register karte hain wahi use karein.</p>
+  </div>
+  <button class="login-btn" id="loginBtn" disabled onclick="doLogin()">Login karein →</button>
+  <button class="register-link" onclick="openRegisterSheet()">🏪 Apni Nayi Dukaan Shuru Karo →</button>
+</div>
+
+<!-- REGISTER NEW SHOP sheet -->
+<div class="sheet hidden" id="registerSheet" onclick="if(event.target===this)closeRegisterSheet()">
+  <div class="sheet-card">
+    <div class="sheet-head"><h3>🏪 Nayi Dukaan Register Karein</h3><span class="close" onclick="closeRegisterSheet()">×</span></div>
+    <div style="padding:16px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6">Naya dukaandaar? Apni dukaan ki details bharein. Register karte hi aap login karke apni dukaan chala sakte hain — products add karein, orders accept karein.</p>
+      <div class="field"><label>Dukaan ka Naam *</label><input id="rg-name" placeholder="e.g. Sharma Kirana Store"></div>
+      <div class="field"><label>Ilaaka / Area *</label><input id="rg-area" placeholder="e.g. Main Road, Giridih"></div>
+      <div class="field"><label>Pura Address *</label><textarea id="rg-address" rows="2" placeholder="Main Road, near Hanuman Mandir, Giridih - 815301"></textarea></div>
+      <div class="field"><label>Dukaan ke baare me (optional)</label><textarea id="rg-desc" rows="2" placeholder="Fresh sabzi, atta, dal — sab kuch"></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Delivery Fee ₹</label><input id="rg-fee" type="number" placeholder="15" value="15"></div>
+        <div class="field"><label>Min Order ₹</label><input id="rg-min" type="number" placeholder="0" value="0"></div>
+      </div>
+      <div class="field"><label>Delivery Time</label><input id="rg-time" placeholder="20-30 min" value="20-30 min"></div>
+      <div class="field"><label>Aapka Mobile (10-digit, optional)</label><input id="rg-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX"></div>
+      <div class="row2">
+        <div class="field"><label>Owner PIN * (4-6 digit)</label><input id="rg-pin" type="password" maxlength="6" placeholder="••••"></div>
+        <div class="field"><label>PIN Confirm *</label><input id="rg-pin2" type="password" maxlength="6" placeholder="••••"></div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin:8px 0;line-height:1.6">⚠️ PIN yaad rakh lein — isse hi login hoga. Reset karne ka abhi option nahi (v2).</p>
+      <button class="save-btn" id="registerBtn" onclick="doRegister()">Register Karein →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="view-app" class="hidden">
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="brand">🏪 <span id="topShopName">Dukaan</span></div>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+    <div class="loc-row"><span class="dot"></span><span id="topShopArea">Giridih</span></div>
+  </div>
+
+  <div class="status-bar">
+    <div><div class="lbl">Dukaan status</div><div class="sub">Customer ko dikh raha hai</div></div>
+    <div class="toggle">
+      <button id="tgOpen" onclick="setShopOpen(true)">Open</button>
+      <button id="tgClosed" onclick="setShopOpen(false)">Closed</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="orders" onclick="switchTab('orders')">Orders <span class="badge hidden" id="newBadge">0</span></div>
+    <div class="tab" data-tab="products" onclick="switchTab('products')">Products</div>
+    <div class="tab" data-tab="settings" onclick="switchTab('settings')">Settings</div>
+  </div>
+
+  <div id="tab-orders" class="wrap"></div>
+  <div id="tab-products" class="wrap hidden"></div>
+  <div id="tab-settings" class="wrap hidden"></div>
+</div>
+
+<!-- Product editor sheet -->
+<div class="sheet hidden" id="prodSheet" onclick="if(event.target===this)closeProdSheet()">
+  <div class="sheet-card">
+    <div class="sheet-head"><h3 id="prodSheetTitle">Add Product</h3><span class="close" onclick="closeProdSheet()">×</span></div>
+    <div style="padding:16px">
+      <div class="field"><label>Product Name *</label><input id="pf-name" placeholder="e.g. Aloo"></div>
+      <div class="field"><label>Description</label><input id="pf-desc" placeholder="e.g. Per kg"></div>
+      <div class="row2">
+        <div class="field"><label>Price ₹ *</label><input id="pf-price" type="number" placeholder="0"></div>
+        <div class="field"><label>MRP ₹ (strike)</label><input id="pf-mrp" type="number" placeholder="0"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Category</label>
+          <select id="pf-cat">
+            <option value="veggies">🥔 Sabzi</option><option value="atta_rice">🌾 Atta-Chawal</option>
+            <option value="dal">🫘 Dal</option><option value="oil_ghee">🫒 Tel-Ghee</option>
+            <option value="masala">🧂 Masale</option><option value="tea">🍵 Chai-Nashta</option>
+            <option value="dairy">🥛 Dairy</option><option value="snacks">🍪 Biscuit-Namkeen</option>
+            <option value="household">🧼 Saaman</option>
+          </select>
+        </div>
+        <div class="field"><label>Type</label><select id="pf-veg"><option value="1">Veg 🟢</option><option value="0">Non-Veg 🔴</option></select></div>
+      </div>
+      <div class="field"><label>Emoji (icon)</label><input id="pf-emoji" placeholder="🥔" maxlength="4"></div>
+      <button class="save-btn" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Offer editor sheet -->
+<div class="sheet hidden" id="offerSheet" onclick="if(event.target===this)closeOfferSheet()">
+  <div class="sheet-card">
+    <div class="sheet-head"><h3>Add Coupon / Offer</h3><span class="close" onclick="closeOfferSheet()">×</span></div>
+    <div style="padding:16px">
+      <div class="field"><label>Coupon Code *</label><input id="of-code" placeholder="SAVE20" style="text-transform:uppercase"></div>
+      <div class="field"><label>Description</label><input id="of-desc" placeholder="₹20 off above ₹199"></div>
+      <div class="row2">
+        <div class="field"><label>Discount Type</label>
+          <select id="of-type"><option value="flat">Flat ₹</option><option value="percent">Percent %</option></select>
+        </div>
+        <div class="field"><label>Discount Value *</label><input id="of-value" type="number" placeholder="20"></div>
+      </div>
+      <div class="field"><label>Min Order ₹</label><input id="of-min" type="number" placeholder="0"></div>
+      <button class="save-btn" onclick="saveOffer()">Save Offer</button>
+    </div>
+  </div>
+</div>
+
+<!-- bottom nav -->
+<div class="bnav hidden" id="botNav">
+  <div class="nav-item active" data-nav="orders" onclick="switchTab('orders')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Orders
+  </div>
+  <div class="nav-item" data-nav="products" onclick="switchTab('products')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg>Products
+  </div>
+  <div class="nav-item" data-nav="settings" onclick="switchTab('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
+  </div>
+</div>
+
+<script>
+/* ============ API CLIENT ============ */
+const API = {
+  async get(p){ const r=await fetch(p); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); },
+  async post(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); },
+  async put(p,b){ const r=await fetch(p,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); },
+  async del(p){ const r=await fetch(p,{method:'DELETE'}); if(!r.ok) throw await r.json().catch(()=>({error:'Server error'})); return r.json(); }
+};
+
+/* ============ STATE ============ */
+const SESSION_KEY='gb_seller_session_v2';
+let session = JSON.parse(localStorage.getItem(SESSION_KEY)||'null');  // {shopId}
+let allShops=[];
+let shop=null;  // full shop object
+let curTab='orders';
+let editingProdId=null;
+let _pollTimer=null;
+
+function inr(n){ return '₹'+Number(n||0).toLocaleString('en-IN'); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function timeAgo(ts){ const s=Math.floor(Date.now()/1000-ts); if(s<60) return 'abhi'; if(s<3600) return Math.floor(s/60)+' min pehle'; if(s<86400) return Math.floor(s/3600)+' ghante pehle'; return Math.floor(s/86400)+' din pehle'; }
+
+/* ============ LOGIN ============ */
+async function loadShopsForLogin(){
+  try{
+    const r=await API.get('/api/shops');
+    allShops=r.shops;
+    document.getElementById('loginShopList').innerHTML=allShops.map(s=>`<div class="shop-pick ${selectedLoginShop===s.id?'selected':''}" onclick="pickShop('${s.id}')">
+      <div class="emo">${s.emoji}</div>
+      <div><div class="nm">${s.name}</div><div class="ar">${s.area} • ★ ${s.rating}</div></div>
+      <div class="check">${selectedLoginShop===s.id?'✓':''}</div>
+    </div>`).join('');
+    document.getElementById('loginBtn').disabled=!selectedLoginShop;
+  }catch(e){ document.getElementById('loginShopList').innerHTML='<div class="empty"><h3>Load nahi hua</h3><p>'+(e.error||'')+'</p></div>'; }
+}
+let selectedLoginShop=null;
+function pickShop(id){ selectedLoginShop=id; loadShopsForLogin(); }
+async function doLogin(){
+  if(!selectedLoginShop){ toast('Dukaan select karein'); return; }
+  const pin=document.getElementById('loginPin').value.trim();
+  if(pin.length<4){ toast('PIN 4+ digit ka hona chahiye'); return; }
+  try{
+    const r=await API.post('/api/seller/login',{shopId:selectedLoginShop, pin});
+    session={shopId:r.shopId, token:r.token};
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    selectedLoginShop=null;
+    enterApp();
+  }catch(e){ toast(e.error||'Login fail'); }
+}
+function logout(){
+  localStorage.removeItem(SESSION_KEY);
+  session=null; shop=null;
+  document.getElementById('view-app').classList.add('hidden');
+  document.getElementById('botNav').classList.add('hidden');
+  document.getElementById('view-login').classList.remove('hidden');
+  loadShopsForLogin();
+}
+
+/* ============ REGISTER NEW SHOP ============ */
+function openRegisterSheet(){
+  ['rg-name','rg-area','rg-address','rg-desc','rg-phone','rg-pin','rg-pin2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('rg-fee').value='15';
+  document.getElementById('rg-min').value='0';
+  document.getElementById('rg-time').value='20-30 min';
+  document.getElementById('registerSheet').classList.remove('hidden');
+}
+function closeRegisterSheet(){ document.getElementById('registerSheet').classList.add('hidden'); }
+async function doRegister(){
+  const name=document.getElementById('rg-name').value.trim();
+  const area=document.getElementById('rg-area').value.trim();
+  const address=document.getElementById('rg-address').value.trim();
+  const description=document.getElementById('rg-desc').value.trim();
+  const delivery_fee=parseInt(document.getElementById('rg-fee').value)||0;
+  const min_order=parseInt(document.getElementById('rg-min').value)||0;
+  const delivery_time=document.getElementById('rg-time').value.trim()||'20-30 min';
+  const phone=document.getElementById('rg-phone').value.trim();
+  const pin=document.getElementById('rg-pin').value.trim();
+  const pin2=document.getElementById('rg-pin2').value.trim();
+  if(!name){ toast('Dukaan ka naam likhein'); return; }
+  if(!area){ toast('Ilaaka likhein'); return; }
+  if(!address){ toast('Pura address likhein'); return; }
+  if(pin.length<4){ toast('PIN 4-6 digit ka hona chahiye'); return; }
+  if(pin!==pin2){ toast('Dono PIN match nahi hue'); return; }
+  if(phone && !/^[6-9]\d{9}$/.test(phone)){ toast('Sahi 10-digit mobile likhein'); return; }
+  const btn=document.getElementById('registerBtn');
+  btn.disabled=true; btn.textContent='Register ho raha hai...';
+  try{
+    const r=await API.post('/api/shops/register',{name,area,address,description,delivery_fee,min_order,delivery_time,owner_pin:pin,phone});
+    session={shopId:r.shopId, token:r.token};
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    closeRegisterSheet();
+    toast('🎉 Dukaan register ho gayi!');
+    // seed shop list me bhi aaye isliye reload
+    allShops=[];
+    enterApp();
+  }catch(e){
+    toast(e.error||'Register fail');
+  }finally{
+    btn.disabled=false; btn.textContent='Register Karein →';
+  }
+}
+async function enterApp(){
+  document.getElementById('view-login').classList.add('hidden');
+  document.getElementById('view-app').classList.remove('hidden');
+  document.getElementById('botNav').classList.remove('hidden');
+  await loadShop();
+  document.getElementById('topShopName').textContent=shop.name;
+  document.getElementById('topShopArea').textContent='📍 '+shop.area+' • ★ '+shop.rating;
+  renderOpenToggle();
+  switchTab('orders');
+  startPolling();
+}
+async function loadShop(){
+  try{
+    const r=await API.get(`/api/seller/${session.shopId}`);
+    shop=r.shop;
+  }catch(e){ toast('Shop load fail'); logout(); }
+}
+
+/* ============ OPEN/CLOSED ============ */
+function renderOpenToggle(){
+  const o=document.getElementById('tgOpen'), c=document.getElementById('tgClosed');
+  o.className=''; c.className='';
+  if(shop.open){ o.classList.add('on-open'); } else { c.classList.add('on-closed'); }
+}
+async function setShopOpen(open){
+  try{
+    const r=await API.put(`/api/seller/${session.shopId}`,{open});
+    shop=r.shop;
+    renderOpenToggle();
+    toast(open?'Dukaan OPEN — orders aa sakte hain':'Dukaan CLOSED');
+  }catch(e){ toast(e.error||'Update fail'); }
+}
+
+/* ============ TABS ============ */
+function switchTab(t){
+  curTab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active', x.dataset.nav===t));
+  ['orders','products','settings'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden', x!==t));
+  if(t==='orders') renderOrders();
+  if(t==='products') renderProducts();
+  if(t==='settings') renderSettings();
+}
+
+/* ============ ORDERS ============ */
+async function renderOrders(){
+  let orders=[], stats={total:0,active:0,delivered:0,earnings:0,rejected:0};
+  try{
+    const [or, st]=await Promise.all([API.get(`/api/seller/${session.shopId}/orders`), API.get(`/api/seller/${session.shopId}/stats`)]);
+    orders=or.orders; stats=st;
+  }catch(e){ document.getElementById('tab-orders').innerHTML='<div class="empty"><h3>Orders load nahi hua</h3></div>'; return; }
+
+  const newCount=orders.filter(o=>o.status==='placed').length;
+  const badge=document.getElementById('newBadge');
+  if(newCount>0){ badge.textContent=newCount; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+
+  const active=orders.filter(o=>['placed','accepted','packing','out'].includes(o.status));
+  const done=orders.filter(o=>['delivered','rejected'].includes(o.status));
+
+  let html='<div class="stats">'+
+    `<div class="stat b"><div class="num">${stats.total}</div><div class="lbl">Total Orders</div></div>`+
+    `<div class="stat"><div class="num">${stats.active}</div><div class="lbl">Active</div></div>`+
+    `<div class="stat g"><div class="num">${inr(stats.earnings)}</div><div class="lbl">Earnings</div></div>`+
+    '</div>';
+
+  if(orders.length===0){
+    html='<div class="empty"><div class="big">📦</div><h3>Koi order nahi aaya abhi</h3><p>Customer app se jab order aayega yahan dikhega</p></div>';
+    document.getElementById('tab-orders').innerHTML=html; return;
+  }
+  if(active.length){ html+='<div style="font-size:13px;font-weight:800;margin-bottom:8px;color:var(--muted)">🔴 ACTIVE ORDERS</div>'+active.map(o=>orderCard(o)).join(''); }
+  if(done.length){ html+='<div style="font-size:13px;font-weight:800;margin:14px 0 8px;color:var(--muted)">✓ COMPLETED</div>'+done.map(o=>orderCard(o)).join(''); }
+  document.getElementById('tab-orders').innerHTML=html;
+}
+function statusMeta(st){ const m={placed:{label:'New',cls:'pill-new'},accepted:{label:'Accepted',cls:'pill-accepted'},packing:{label:'Packing',cls:'pill-packing'},out:{label:'Out for Delivery',cls:'pill-out'},delivered:{label:'Delivered',cls:'pill-delivered'},rejected:{label:'Rejected',cls:'pill-rejected'}}; return m[st]||m.placed; }
+function orderCard(o){
+  const sm=statusMeta(o.status);
+  let foot='';
+  if(o.status==='placed') foot=`<button class="o-btn btn-accept" onclick="setOrderStatus('${o.id}','accepted')">✓ Accept</button><button class="o-btn btn-reject" onclick="setOrderStatus('${o.id}','rejected')">✕ Reject</button>`;
+  else if(o.status==='accepted') foot=`<button class="o-btn btn-step" onclick="setOrderStatus('${o.id}','packing')">Start Packing →</button>`;
+  else if(o.status==='packing') foot=`<button class="o-btn btn-step" onclick="setOrderStatus('${o.id}','out')">Mark Out for Delivery →</button>`;
+  else if(o.status==='out') foot=`<button class="o-btn btn-done" onclick="setOrderStatus('${o.id}','delivered')">✓ Mark Delivered</button>`;
+  else if(o.status==='delivered') foot=`<div style="width:100%;text-align:center;color:var(--green);font-weight:700;font-size:13px">🎉 Delivered ${timeAgo(o.updated_at||o.created_at)}</div>`;
+  else if(o.status==='rejected') foot=`<div style="width:100%;text-align:center;color:var(--red);font-weight:700;font-size:13px">❌ Rejected ${timeAgo(o.updated_at||o.created_at)}</div>`;
+  const cls = ['accepted','packing','out'].includes(o.status)?'acc':(o.status==='rejected'?'rej':'');
+  const mapLink = (o.status==='out') && o.lat && shop.lat
+    ? `<a class="o-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&origin=${shop.lat},${shop.lng}&destination=${o.lat},${o.lng}">📍 Delivery route Maps par →</a>`
+    : '';
+  return `<div class="order ${cls} fade">
+    <div class="o-head"><div><div class="id">#${o.id}</div><div class="time">${timeAgo(o.created_at)} • COD</div></div><div class="amt">${inr(o.total)}</div></div>
+    <div class="o-cust">
+      <span class="pill ${sm.cls}">${sm.label}</span><br>
+      <b>📋 ${o.address}</b><br><b>📱 ${o.customer_phone}</b>
+      ${o.offer_code?`<br><b>🎟️ Coupon: ${o.offer_code} (${o.discount?inr(o.discount)+' off':''})</b>`:''}
+      ${mapLink}
+    </div>
+    <div class="o-items">
+      ${o.items.map(i=>`<div class="o-item"><span class="n">${i.emoji} ${i.qty}× ${i.name}</span><span class="p">${inr(i.price*i.qty)}</span></div>`).join('')}
+      <div class="o-item" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:8px"><span class="n">Item ${inr(o.item_total)} + Delivery ${inr(o.delivery_fee)}${o.discount?` − ${inr(o.discount)}`:''}</span><span class="n" style="color:var(--orange)">COD ${inr(o.total)}</span></div>
+    </div>
+    <div class="o-foot">${foot}</div>
+  </div>`;
+}
+async function setOrderStatus(orderId, status){
+  try{
+    await API.put(`/api/seller/${session.shopId}/orders/${orderId}/status`,{status});
+    const labels={accepted:'Order accept ho gaya',rejected:'Order reject kiya',packing:'Packing start kiya',out:'Out for delivery',delivered:'Delivered! 🎉'};
+    toast(labels[status]||status);
+    renderOrders();
+  }catch(e){ toast(e.error||'Update fail'); }
+}
+
+/* ============ PRODUCTS ============ */
+function renderProducts(){
+  const inStock=(shop.products||[]).filter(p=>p.stock).length;
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div style="font-size:13px;color:var(--muted);font-weight:700">${(shop.products||[]).length} products • ${inStock} in stock</div>
+    <button onclick="openProdSheet(null)" style="color:var(--orange);font-weight:700;font-size:13px">+ Add</button>
+  </div>`;
+  html+=(shop.products||[]).map(p=>{
+    const off=p.mrp>p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;
+    return `<div class="prod-row fade">
+      <div class="emo">${p.emoji}</div>
+      <div class="info"><div class="nm">${p.veg?'🟢':'🔴'} ${p.name} <span class="edit" onclick="openProdSheet('${p.id}')">✏️ edit</span></div>
+        <div class="pr">${inr(p.price)} ${p.mrp>p.price?`<span style="text-decoration:line-through;color:#bbb">${inr(p.mrp)}</span> <span style="color:var(--green)">${off}% off</span>`:''} • ${p.description}</div>
+      </div>
+      <div class="stock-toggle">
+        <button class="${p.stock?'in':''}" onclick="toggleStock('${p.id}',true)">In</button>
+        <button class="${!p.stock?'out':''}" onclick="toggleStock('${p.id}',false)">Out</button>
+      </div>
+    </div>`;
+  }).join('');
+  html+=`<div style="height:60px"></div><button class="add-prod" onclick="openProdSheet(null)">+ Add Product</button>`;
+  document.getElementById('tab-products').innerHTML=html;
+}
+async function toggleStock(pid, stock){
+  try{
+    await API.put(`/api/seller/${session.shopId}/products/${pid}`,{stock});
+    await loadShop();
+    renderProducts();
+    toast(stock?'In stock':'Out of stock');
+  }catch(e){ toast(e.error||'Update fail'); }
+}
+function openProdSheet(pid){
+  editingProdId=pid;
+  if(pid){
+    const p=(shop.products||[]).find(x=>x.id===pid);
+    document.getElementById('prodSheetTitle').textContent='Edit Product';
+    document.getElementById('pf-name').value=p.name;
+    document.getElementById('pf-desc').value=p.description;
+    document.getElementById('pf-price').value=p.price;
+    document.getElementById('pf-mrp').value=p.mrp;
+    document.getElementById('pf-cat').value=p.category;
+    document.getElementById('pf-emoji').value=p.emoji;
+    document.getElementById('pf-veg').value=String(p.veg);
+  } else {
+    document.getElementById('prodSheetTitle').textContent='Add Product';
+    document.getElementById('pf-name').value='';
+    document.getElementById('pf-desc').value='';
+    document.getElementById('pf-price').value='';
+    document.getElementById('pf-mrp').value='';
+    document.getElementById('pf-cat').value='veggies';
+    document.getElementById('pf-emoji').value='🛒';
+    document.getElementById('pf-veg').value='1';
+  }
+  document.getElementById('prodSheet').classList.remove('hidden');
+}
+function closeProdSheet(){ document.getElementById('prodSheet').classList.add('hidden'); }
+async function saveProduct(){
+  const name=document.getElementById('pf-name').value.trim();
+  const description=document.getElementById('pf-desc').value.trim();
+  const price=parseInt(document.getElementById('pf-price').value);
+  const mrp=parseInt(document.getElementById('pf-mrp').value)||price;
+  const category=document.getElementById('pf-cat').value;
+  const emoji=document.getElementById('pf-emoji').value.trim()||'🛒';
+  const veg=parseInt(document.getElementById('pf-veg').value);
+  if(!name){ toast('Product naam likhein'); return; }
+  if(!price||price<=0){ toast('Sahi price likhein'); return; }
+  try{
+    if(editingProdId){
+      await API.put(`/api/seller/${session.shopId}/products/${editingProdId}`,{name,description,price,mrp,category,emoji,veg});
+      toast('Product update ho gaya');
+    } else {
+      await API.post(`/api/seller/${session.shopId}/products`,{name,description,price,mrp,veg,category,emoji,stock:true});
+      toast('Product add ho gaya');
+    }
+    await loadShop();
+    closeProdSheet();
+    renderProducts();
+  }catch(e){ toast(e.error||'Save fail'); }
+}
+async function deleteProduct(pid){
+  if(!confirm('Product delete karein?')) return;
+  try{
+    await API.del(`/api/seller/${session.shopId}/products/${pid}`);
+    await loadShop();
+    renderProducts();
+    toast('Product delete ho gaya');
+  }catch(e){ toast(e.error||'Delete fail'); }
+}
+
+/* ============ SETTINGS (pricing, delivery fee, offers) ============ */
+function renderSettings(){
+  const el=document.getElementById('tab-settings');
+  const offers=(shop.offers||[]).filter(o=>o.shop_id===session.shopId);
+  el.innerHTML=`
+    <div class="section-card">
+      <h3>🏪 Shop Info</h3>
+      <div class="field"><label>Shop Name</label><input id="set-name" value="${shop.name}"></div>
+      <div class="field"><label>Address</label><textarea id="set-addr" rows="2">${shop.address}</textarea></div>
+      <div class="field"><label>Description</label><textarea id="set-desc" rows="2">${shop.description}</textarea></div>
+      <button class="save-btn" onclick="saveShopInfo()">Save Shop Info</button>
+    </div>
+    <div class="section-card">
+      <h3>💰 Pricing & Delivery</h3>
+      <div class="row2">
+        <div class="field"><label>Delivery Fee ₹</label><input id="set-fee" type="number" value="${shop.delivery_fee}"></div>
+        <div class="field"><label>Min Order ₹</label><input id="set-min" type="number" value="${shop.min_order}"></div>
+      </div>
+      <div class="field"><label>Delivery Time</label><input id="set-time" value="${shop.delivery_time}" placeholder="e.g. 20-30 min"></div>
+      <button class="save-btn" onclick="savePricing()">Save Pricing</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6">💡 Customer app me ₹299+ order par <b>FREE delivery</b> automatically milta hai (Swiggy-style).</p>
+    </div>
+    <div class="section-card">
+      <h3>🎟️ Coupons / Offers <span class="add" onclick="openOfferSheet()">+ Add</span></h3>
+      <div id="offerList">${offers.length?offers.map(o=>offerRow(o)).join(''):'<p style="font-size:12px;color:var(--muted);text-align:center;padding:14px">Koi offer nahi. Naya coupon add karein.</p>'}</div>
+    </div>
+    <div class="section-card">
+      <h3>📍 Shop Location (Maps)</h3>
+      <div class="row2">
+        <div class="field"><label>Latitude</label><input id="set-lat" type="number" step="0.0001" value="${shop.lat}"></div>
+        <div class="field"><label>Longitude</label><input id="set-lng" type="number" step="0.0001" value="${shop.lng}"></div>
+      </div>
+      <button class="save-btn" onclick="saveLocation()">Save Location</button>
+      <a href="https://www.google.com/maps/search/?api=1&query=${shop.lat},${shop.lng}" target="_blank" class="o-map" style="margin-top:8px">📍 Apni dukaan Maps par dekho →</a>
+    </div>
+    <div style="height:30px"></div>`;
+}
+function offerRow(o){
+  return `<div class="offer-row">
+    <div class="o-info">
+      <div class="o-code">${o.code}</div>
+      <div class="o-desc">${o.description||''} • ${o.discount_type==='percent'?o.discount_value+'%':'₹'+o.discount_value} off • Min ${inr(o.min_order)}</div>
+    </div>
+    <div class="o-toggle">
+      <button class="${o.active?'act':''}" onclick="toggleOffer('${o.id}',true)">On</button>
+      <button class="${!o.active?'inact':''}" onclick="toggleOffer('${o.id}',false)">Off</button>
+    </div>
+    <span style="color:var(--red);font-weight:700;cursor:pointer;font-size:16px;margin-left:4px" onclick="deleteOffer('${o.id}')">×</span>
+  </div>`;
+}
+async function saveShopInfo(){
+  const name=document.getElementById('set-name').value.trim();
+  const address=document.getElementById('set-addr').value.trim();
+  const description=document.getElementById('set-desc').value.trim();
+  if(!name){ toast('Naam likhein'); return; }
+  try{ await API.put(`/api/seller/${session.shopId}`,{name,address,description}); await loadShop(); toast('Shop info saved'); }
+  catch(e){ toast(e.error||'Save fail'); }
+}
+async function savePricing(){
+  const delivery_fee=parseInt(document.getElementById('set-fee').value)||0;
+  const min_order=parseInt(document.getElementById('set-min').value)||0;
+  const delivery_time=document.getElementById('set-time').value.trim();
+  try{ await API.put(`/api/seller/${session.shopId}`,{delivery_fee,min_order,delivery_time}); await loadShop(); toast('Pricing saved'); }
+  catch(e){ toast(e.error||'Save fail'); }
+}
+async function saveLocation(){
+  const lat=parseFloat(document.getElementById('set-lat').value);
+  const lng=parseFloat(document.getElementById('set-lng').value);
+  try{ await API.put(`/api/seller/${session.shopId}`,{lat,lng}); await loadShop(); toast('Location saved'); }
+  catch(e){ toast(e.error||'Save fail'); }
+}
+function openOfferSheet(){
+  document.getElementById('of-code').value='';
+  document.getElementById('of-desc').value='';
+  document.getElementById('of-type').value='flat';
+  document.getElementById('of-value').value='';
+  document.getElementById('of-min').value='0';
+  document.getElementById('offerSheet').classList.remove('hidden');
+}
+function closeOfferSheet(){ document.getElementById('offerSheet').classList.add('hidden'); }
+async function saveOffer(){
+  const code=document.getElementById('of-code').value.trim().toUpperCase();
+  const description=document.getElementById('of-desc').value.trim();
+  const discount_type=document.getElementById('of-type').value;
+  const discount_value=parseInt(document.getElementById('of-value').value);
+  const min_order=parseInt(document.getElementById('of-min').value)||0;
+  if(!code){ toast('Coupon code likhein'); return; }
+  if(!discount_value||discount_value<=0){ toast('Discount value likhein'); return; }
+  try{
+    await API.post(`/api/seller/${session.shopId}/offers`,{code,description,discount_type,discount_value,min_order});
+    await loadShop();
+    closeOfferSheet();
+    renderSettings();
+    toast('Coupon add ho gaya');
+  }catch(e){ toast(e.error||'Save fail'); }
+}
+async function toggleOffer(oid, active){
+  try{ await API.put(`/api/seller/${session.shopId}/offers/${oid}`,{active}); await loadShop(); renderSettings(); toast(active?'Coupon ON':'Coupon OFF'); }
+  catch(e){ toast(e.error||'Update fail'); }
+}
+async function deleteOffer(oid){
+  if(!confirm('Coupon delete karein?')) return;
+  try{ await API.del(`/api/seller/${session.shopId}/offers/${oid}`); await loadShop(); renderSettings(); toast('Coupon delete'); }
+  catch(e){ toast(e.error||'Delete fail'); }
+}
+
+/* ============ POLLING (live order refresh) ============ */
+function startPolling(){
+  if(_pollTimer) clearInterval(_pollTimer);
+  _pollTimer=setInterval(async ()=>{
+    if(!session) return;
+    try{
+      // refresh shop data (products/offers)
+      const r=await API.get(`/api/seller/${session.shopId}`);
+      shop=r.shop;
+      // refresh current tab if needed
+      if(curTab==='orders') renderOrders();
+    }catch(e){}
+  }, 4000);
+}
+
+/* ============ INIT ============ */
+(async ()=>{
+  if(session){ await enterApp(); }
+  else {
+    document.getElementById('view-login').classList.remove('hidden');
+    await loadShopsForLogin();
+  }
+})();
+</script>
+</body>
+</html>
